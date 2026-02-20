@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mascota Matemática con Sonidos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .pet-box {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .pet-emoji {
+            font-size: 120px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.2) rotate(-10deg); }
+            75% { transform: scale(1.2) rotate(10deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .pet-emoji.celebrate {
+            animation: celebrate 0.5s ease-in-out;
+        }
+
+        .pet-emoji.shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .pet-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2d3436;
+            margin: 20px 0;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #2d3436;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .sound-toggle {
+            background: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .difficulty-box {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .difficulty-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .diff-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #dfe6e9;
+            color: #636e72;
+        }
+
+        .diff-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .diff-btn.active {
+            transform: scale(1.05);
+        }
+
+        .diff-btn.facil.active {
+            background: #00b894;
+            color: white;
+        }
+
+        .diff-btn.medio.active {
+            background: #ff7675;
+            color: white;
+        }
+
+        .diff-btn.dificil.active {
+            background: #d63031;
+            color: white;
+        }
+
+        .question-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .question {
+            font-size: 48px;
+            font-weight: bold;
+            color: #2d3436;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .option-btn:active {
+            transform: translateY(1px);
+        }
+
+        .option-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .feedback {
+            text-align: center;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.correct {
+            background: #00b894;
+            color: white;
+        }
+
+        .feedback.incorrect {
+            background: #ff7675;
+            color: white;
+        }
+
+        .progress-box {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .progress-label {
+            font-size: 14px;
+            color: #636e72;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: #dfe6e9;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00b894 0%, #55efc4 100%);
+            transition: width 0.5s;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #636e72;
+            text-align: right;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Mascota -->
+        <div class="pet-box" id="petBox">
+            <div class="pet-emoji" id="petEmoji">🥚</div>
+            <div class="pet-name" id="petName">Huevo</div>
+            <div class="stats">
+                <div class="stat">⭐ Puntos: <span id="score">0</span></div>
+                <div class="stat">✨ Racha: <span id="streak">0</span></div>
+                <div class="stat">🏆 Total: <span id="total">0</span></div>
+            </div>
+            <button class="sound-toggle" onclick="toggleSound()" id="soundBtn">🔊 Sonido: ON</button>
+        </div>
+
+        <!-- Dificultad -->
+        <div class="difficulty-box">
+            <div class="difficulty-buttons">
+                <button class="diff-btn facil active" onclick="changeDifficulty('facil')">😊 Fácil (1-5)</button>
+                <button class="diff-btn medio" onclick="changeDifficulty('medio')">🤔 Medio (1-10)</button>
+                <button class="diff-btn dificil" onclick="changeDifficulty('dificil')">🔥 Difícil (1-15)</button>
+            </div>
+        </div>
+
+        <!-- Pregunta -->
+        <div class="question-box">
+            <div class="question" id="question">2 × 3 = ?</div>
+            <div class="options" id="options">
+                <button class="option-btn" onclick="checkAnswer(6)">6</button>
+                <button class="option-btn" onclick="checkAnswer(5)">5</button>
+                <button class="option-btn" onclick="checkAnswer(8)">8</button>
+            </div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <!-- Progreso -->
+        <div class="progress-box">
+            <div class="progress-label">Progreso para siguiente evolución:</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-text" id="progressText">0 / 5</div>
+        </div>
+    </div>
+
+    <script>
+        let difficulty = 'facil';
+        let score = 0;
+        let streak = 0;
+        let totalCorrect = 0;
+        let currentAnswer = 0;
+        let soundEnabled = true;
+        let audioContext = null;
+
+        const petStages = [
+            { emoji: '🥚', name: 'Huevo', min: 0, color: 'linear-gradient(135deg, #dfe6e9 0%, #b2bec3 100%)' },
+            { emoji: '🐣', name: 'Pollito', min: 5, color: 'linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%)' },
+            { emoji: '🐥', name: 'Pajarito', min: 15, color: 'linear-gradient(135deg, #fdcb6e 0%, #e17055 100%)' },
+            { emoji: '🦜', name: 'Loro Sabio', min: 30, color: 'linear-gradient(135deg, #00b894 0%, #00cec9 100%)' },
+            { emoji: '🦅', name: 'Águila Matemática', min: 50, color: 'linear-gradient(135deg, #0984e3 0%, #6c5ce7 100%)' }
+        ];
+
+        // Inicializar contexto de audio
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Sonido de victoria (melodía alegre ascendente)
+        function playWinSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+            const duration = 0.1;
+            
+            notes.forEach((freq, i) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                
+                gain.gain.setValueAtTime(0.3, audioContext.currentTime + i * duration);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * duration + duration);
+                
+                osc.start(audioContext.currentTime + i * duration);
+                osc.stop(audioContext.currentTime + i * duration + duration);
+            });
+        }
+
+        // Sonido de derrota (melodía descendente)
+        function playLoseSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            
+            const notes = [392, 349.23, 293.66]; // G4, F4, D4
+            const duration = 0.15;
+            
+            notes.forEach((freq, i) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                osc.frequency.value = freq;
+                osc.type = 'triangle';
+                
+                gain.gain.setValueAtTime(0.3, audioContext.currentTime + i * duration);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * duration + duration);
+                
+                osc.start(audioContext.currentTime + i * duration);
+                osc.stop(audioContext.currentTime + i * duration + duration);
+            });
+        }
+
+        // Sonido de nivel up (fanfarria)
+        function playLevelUpSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            
+            const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.50];
+            const duration = 0.08;
+            
+            notes.forEach((freq, i) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                osc.frequency.value = freq;
+                osc.type = 'square';
+                
+                gain.gain.setValueAtTime(0.2, audioContext.currentTime + i * duration);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * duration + duration);
+                
+                osc.start(audioContext.currentTime + i * duration);
+                osc.stop(audioContext.currentTime + i * duration + duration);
+            });
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundBtn').textContent = soundEnabled ? '🔊 Sonido: ON' : '🔇 Sonido: OFF';
+        }
+
+        function getDifficultyRange() {
+            switch(difficulty) {
+                case 'facil': return 5;
+                case 'medio': return 10;
+                case 'dificil': return 15;
+                default: return 5;
+            }
+        }
+
+        function generateQuestion() {
+            const max = getDifficultyRange();
+            const num1 = Math.floor(Math.random() * max) + 1;
+            const num2 = Math.floor(Math.random() * max) + 1;
+            currentAnswer = num1 * num2;
+
+            const wrongAnswers = [];
+            while(wrongAnswers.length < 2) {
+                const wrong = currentAnswer + Math.floor(Math.random() * 20) - 10;
+                if (wrong !== currentAnswer && wrong > 0 && !wrongAnswers.includes(wrong)) {
+                    wrongAnswers.push(wrong);
+                }
+            }
+
+            const allOptions = [currentAnswer, ...wrongAnswers].sort(() => Math.random() - 0.5);
+
+            document.getElementById('question').textContent = `${num1} × ${num2} = ?`;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            allOptions.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option);
+                optionsDiv.appendChild(btn);
+            });
+
+            document.getElementById('feedback').classList.remove('show');
+        }
+
+        function checkAnswer(selected) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            const feedbackDiv = document.getElementById('feedback');
+            const petEmoji = document.getElementById('petEmoji');
+            
+            if (selected === currentAnswer) {
+                const oldStage = getCurrentStage();
+                
+                score += 10;
+                streak += 1;
+                totalCorrect += 1;
+                
+                playWinSound();
+                petEmoji.classList.add('celebrate');
+                setTimeout(() => petEmoji.classList.remove('celebrate'), 500);
+                
+                feedbackDiv.textContent = '¡Correcto! 🎉';
+                feedbackDiv.className = 'feedback correct show';
+                
+                updateStats();
+                const newStage = updatePet();
+                
+                // Si subió de nivel, tocar sonido especial
+                if (newStage > oldStage) {
+                    setTimeout(() => playLevelUpSound(), 300);
+                }
+                
+                setTimeout(() => {
+                    buttons.forEach(btn => btn.disabled = false);
+                    generateQuestion();
+                }, 1000);
+            } else {
+                streak = 0;
+                
+                playLoseSound();
+                petEmoji.classList.add('shake');
+                setTimeout(() => petEmoji.classList.remove('shake'), 500);
+                
+                feedbackDiv.textContent = `❌ Incorrecto. La respuesta era ${currentAnswer}`;
+                feedbackDiv.className = 'feedback incorrect show';
+                
+                updateStats();
+                
+                setTimeout(() => {
+                    buttons.forEach(btn => btn.disabled = false);
+                    generateQuestion();
+                }, 2000);
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('streak').textContent = streak;
+            document.getElementById('total').textContent = totalCorrect;
+        }
+
+        function getCurrentStage() {
+            let currentStage = 0;
+            for (let i = 0; i < petStages.length; i++) {
+                if (totalCorrect >= petStages[i].min) {
+                    currentStage = i;
+                }
+            }
+            return currentStage;
+        }
+
+        function updatePet() {
+            const currentStage = getCurrentStage();
+            const stage = petStages[currentStage];
+            
+            document.getElementById('petEmoji').textContent = stage.emoji;
+            document.getElementById('petName').textContent = stage.name;
+            document.getElementById('petBox').style.background = stage.color;
+
+            const nextStage = petStages[currentStage + 1];
+            if (nextStage) {
+                const progress = ((totalCorrect - stage.min) / (nextStage.min - stage.min)) * 100;
+                document.getElementById('progressFill').style.width = `${Math.min(100, progress)}%`;
+                document.getElementById('progressText').textContent = `${totalCorrect} / ${nextStage.min}`;
+            } else {
+                document.getElementById('progressFill').style.width = '100%';
+                document.getElementById('progressText').textContent = '¡Máximo nivel!';
+            }
+            
+            return currentStage;
+        }
+
+        function changeDifficulty(newDiff) {
+            difficulty = newDiff;
+            
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.diff-btn.${newDiff}`).classList.add('active');
+            
+            generateQuestion();
+        }
+
+        generateQuestion();
+        updatePet();
+    </script>
+</body>
+</html>
